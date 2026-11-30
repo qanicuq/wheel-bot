@@ -1,12 +1,12 @@
 # Wheel bot paper test
 
-Updated 2026-11-27 · started 2026-10-12 · trading stops 2026-12-11 · simulated fills on real delayed quotes, no real orders
+Updated 2026-11-30 · started 2026-10-12 · trading stops 2026-12-11 · simulated fills on real delayed quotes, no real orders
 
 | Book | Value | Return | Worst drawdown | Expectancy per option trade |
 |---|---|---|---|---|
-| wheel_only | $196,252 | -1.87% | 3.3% | $-6,033.65 (1 closed) |
-| core_wheel | $188,939 | -5.53% | 7.5% | $-5,944.65 (1 closed) |
-| hold SPY (benchmark) | $186,163 | -6.92% | | |
+| wheel_only | $197,579 | -1.21% | 3.3% | $-6,033.65 (1 closed) |
+| core_wheel | $190,850 | -4.58% | 7.5% | $-5,944.65 (1 closed) |
+| hold SPY (benchmark) | $187,877 | -6.06% | | |
 
 ## Open positions
 
