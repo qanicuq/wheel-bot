@@ -1,12 +1,12 @@
 # Wheel bot paper test
 
-Updated 2026-12-03 · started 2026-10-12 · trading stops 2026-12-11 · simulated fills on real delayed quotes, no real orders
+Updated 2026-12-04 · started 2026-10-12 · trading stops 2026-12-11 · simulated fills on real delayed quotes, no real orders
 
 | Book | Value | Return | Worst drawdown | Expectancy per option trade |
 |---|---|---|---|---|
-| wheel_only | $199,243 | -0.38% | 3.3% | $-2,714.47 (2 closed) |
-| core_wheel | $193,471 | -3.26% | 7.5% | $-5,944.65 (1 closed) |
-| hold SPY (benchmark) | $189,824 | -5.09% | | |
+| wheel_only | $197,902 | -1.05% | 3.3% | $-2,714.47 (2 closed) |
+| core_wheel | $190,970 | -4.52% | 7.5% | $-5,944.65 (1 closed) |
+| hold SPY (benchmark) | $187,669 | -6.17% | | |
 
 ## Open positions
 
@@ -20,7 +20,7 @@ Updated 2026-12-03 · started 2026-10-12 · trading stops 2026-12-11 · simulate
 
 ## Today's skips
 
-- wheel_only/SPY: not enough free cash for $71,400
-- wheel_only/MSFT: skipped, IV rank 15%
+- wheel_only/SPY: not enough free cash for $70,500
+- wheel_only/MSFT: skipped, crash filter
 - core_wheel/AAPL: not enough free cash for $33,000
-- core_wheel/MSFT: skipped, IV rank 15%
+- core_wheel/MSFT: skipped, crash filter
