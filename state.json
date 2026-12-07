@@ -1,9 +1,9 @@
 {
  "start": "2026-10-12",
- "last_run": "2026-12-04",
+ "last_run": "2026-12-07",
  "books": {
   "wheel_only": {
-   "cash": 133228.92762876995,
+   "cash": 133993.45409717213,
    "core_shares": 0.0,
    "core_cost": 0.0,
    "positions": {
@@ -39,7 +39,14 @@
     "MSFT": {
      "shares": 0,
      "basis": 0.0,
-     "opt": null
+     "opt": {
+      "symbol": "MSFT270108P00425000",
+      "kind": "put",
+      "strike": 425.0,
+      "exp": "2027-01-08",
+      "prem": 7.35,
+      "delta": 0.242
+     }
     }
    },
    "peak": 200351.2774019223,
@@ -50,7 +57,7 @@
    ]
   },
   "core_wheel": {
-   "cash": 31909.877928341444,
+   "cash": 31919.582028204582,
    "core_shares": 128.4522,
    "core_cost": 100000.0,
    "positions": {
