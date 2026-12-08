@@ -10,3 +10,7 @@ date,book,ticker,action,strike_or_shares,stock_price,expiration,cash_flow
 2026-11-27,wheel_only,AAPL,SELL PUT (delta 0.216),340.0,358.59,2026-12-31,379.35
 2026-12-01,wheel_only,SPY,BUY BACK PUT (50% profit),695.0,738.94,2026-12-24,-295.65
 2026-12-07,wheel_only,MSFT,SELL PUT (delta 0.242),425.0,453.2,2027-01-08,734.35
+2026-12-08,wheel_only,QQQ,BUY BACK CALL (50% profit),688.0,645.26,2026-12-24,-207.4
+2026-12-08,wheel_only,QQQ,SELL CALL (delta 0.225),690.0,645.26,2027-01-15,595.35
+2026-12-08,core_wheel,QQQ,BUY BACK CALL (50% profit),688.0,645.26,2026-12-24,-207.4
+2026-12-08,core_wheel,QQQ,SELL CALL (delta 0.225),690.0,645.26,2027-01-15,595.35
