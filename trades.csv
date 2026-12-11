@@ -14,3 +14,4 @@ date,book,ticker,action,strike_or_shares,stock_price,expiration,cash_flow
 2026-12-08,wheel_only,QQQ,SELL CALL (delta 0.225),690.0,645.26,2027-01-15,595.35
 2026-12-08,core_wheel,QQQ,BUY BACK CALL (50% profit),688.0,645.26,2026-12-24,-207.4
 2026-12-08,core_wheel,QQQ,SELL CALL (delta 0.225),690.0,645.26,2027-01-15,595.35
+2026-12-11,core_wheel,AAPL,SELL PUT (delta 0.215),320.0,340.45,2027-01-15,410.35

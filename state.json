@@ -1,9 +1,9 @@
 {
  "start": "2026-10-12",
- "last_run": "2026-12-10",
+ "last_run": "2026-12-11",
  "books": {
   "wheel_only": {
-   "cash": 134398.9688371755,
+   "cash": 134404.83804771514,
    "core_shares": 0.0,
    "core_cost": 0.0,
    "positions": {
@@ -58,7 +58,7 @@
    ]
   },
   "core_wheel": {
-   "cash": 32317.318720076448,
+   "cash": 32730.94472224807,
    "core_shares": 128.4522,
    "core_cost": 100000.0,
    "positions": {
@@ -77,7 +77,14 @@
     "AAPL": {
      "shares": 0,
      "basis": 0.0,
-     "opt": null
+     "opt": {
+      "symbol": "AAPL270115P00320000",
+      "kind": "put",
+      "strike": 320.0,
+      "exp": "2027-01-15",
+      "prem": 4.11,
+      "delta": 0.215
+     }
     },
     "MSFT": {
      "shares": 0,
