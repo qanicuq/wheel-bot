@@ -20,13 +20,13 @@ SETTINGS = {
     "call_delta_down": 0.25,      # stock below its 50-day average
     "call_delta_up": 0.15,        # stock above its 50-day average: leave room to run
     "take_profit": 0.50,          # buy back once 50% of the premium is captured
-    "min_iv_rank": 0.25,          # only sell puts when IV is in the top 75% of its 1-yr range
+    "min_iv_rank": 0.25,          # only sell puts when IV is in the top 75% of its range (paper bot: ~600 trading days; backtest: 1 yr)
     "min_put_premium_pct": 0.004, # hard floor: never lock cash for < 0.4%
     "min_call_premium": 0.05,
     "roll_min_credit": 0.10,      # roll an ITM call only for >= $0.10/share net credit
     "roll_max_otm": 1.15,         # new strike no higher than 15% above the stock price
     "crash_filter_pct": -0.08,    # no new puts the week after an 8%+ weekly drop
-    "max_ticker_pct": 0.35,       # never lock more than 35% of the account in one ticker
+    "max_ticker_pct": 0.15,       # never lock more than 15% of the account in one ticker (was 35%; Sinclair: put selling gets a small share; user, 2026-12-12)
     "fee_per_contract": 0.65,
     "slippage": 0.03,
     "risk_free": 0.04,

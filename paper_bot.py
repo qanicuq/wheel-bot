@@ -5,7 +5,8 @@ Yahoo Finance (via yfinance) and simulates fills between bid and ask.
 State lives in state.json; every simulated trade is appended to trades.csv;
 STATUS.md is rewritten each run.
 
-Two paper books run side by side, both starting with $200,000:
+Two paper books run side by side. Round 2 (Dec 2026 - Mar 12, 2027) starts each at $500,000;
+round 1 (Oct 12 - Dec 11, 2026, $200,000 each) is kept in round1/:
   wheel_only   - wheel on SPY, QQQ, AAPL, MSFT
   core_wheel   - 50% buy-and-hold SPY + wheel on QQQ, AAPL, MSFT
 """
@@ -20,8 +21,9 @@ from zoneinfo import ZoneInfo
 import wheel
 from wheel import SETTINGS, bs_delta, iv_rank, should_take_profit
 
-START_CASH = 200_000
-END_DATE = date(2026, 12, 11)      # paper test runs ~2 months, then stops trading
+START_CASH = 500_000               # round 2: raised from $200,000 so one put fits under the 15% ticker cap (user, 2026-12-12)
+END_DATE = date(2027, 3, 12)       # round 2 runs 3 months, then stops opening trades (user, 2026-12-12)
+IVR_WEEKS = 120                    # ~600 trading days of history for the IV rank (McMillan; was 52 weeks; user, 2026-12-12)
 CASH_YIELD = 0.037                 # money-market yield on uncommitted cash
 FILL_FRACTION = 0.25               # sell at bid + 25% of spread, buy at ask - 25%
 MAX_SPREAD_PCT = 0.25              # skip contracts whose spread > 25% of mid
@@ -48,9 +50,9 @@ class YahooData:
         return self._t[t]
 
     def history(self, t):
-        """Daily closes as list[(date, close)], about 2 years."""
+        """Daily closes as list[(date, close)], about 3 years (enough for a 120-week IV rank)."""
         if t not in self._hist:
-            df = self.ticker(t).history(period="2y", interval="1d", auto_adjust=False)
+            df = self.ticker(t).history(period="3y", interval="1d", auto_adjust=False)
             self._hist[t] = [(ix.date(), float(c)) for ix, c in df["Close"].items()]
         return self._hist[t]
 
@@ -71,6 +73,27 @@ class YahooData:
             if d:
                 d = d[0] if isinstance(d, (list, tuple)) else d
                 return d if isinstance(d, date) else d.date()
+        except Exception:
+            pass
+        return None
+
+    def dividends_between(self, t, after, upto):
+        """Dividends per share with an ex-dividend date after `after` and on or before `upto`; None if Yahoo fails."""
+        try:
+            return float(sum(v for ix, v in self.ticker(t).dividends.items() if after < ix.date() <= upto))
+        except Exception:
+            return None
+
+    def next_ex_dividend(self, t, today):
+        """(next ex-dividend date, last dividend per share) from Yahoo, or None if Yahoo lists no upcoming one."""
+        try:
+            cal = self.ticker(t).calendar
+            d = cal.get("Ex-Dividend Date") if isinstance(cal, dict) else None
+            divs = self.ticker(t).dividends
+            if d and len(divs):
+                d = d if isinstance(d, date) else d.date()
+                if d >= today:
+                    return d, float(divs.iloc[-1])
         except Exception:
             pass
         return None
@@ -162,6 +185,16 @@ def run(data, today, state, log):
     last_run = date.fromisoformat(state["last_run"]) if state["last_run"] else None
     notes = []
 
+    # Dividends per share with an ex-dividend date since the last run (user, 2026-12-12)
+    divs = {}
+    if last_run:
+        for t in spot:
+            d = data.dividends_between(t, last_run, today)
+            if d is None:
+                notes.append(f"{t}: couldn't read dividends from Yahoo; none credited this run")
+            divs[t] = d or 0.0
+        state["bench_divs"] = state.get("bench_divs", 0.0) + divs["SPY"]  # benchmark: SPY dividends kept as cash
+
     for name, cfg in BOOKS.items():
         b = state["books"][name]
         pos = b["positions"]
@@ -171,6 +204,12 @@ def run(data, today, state, log):
         if last_run:
             days = (today - last_run).days
             b["cash"] += max(0.0, b["cash"] - reserved) * CASH_YIELD * days / 365
+
+        # dividends on shares held since the last run, paid in cash
+        for t, sh in [("SPY", b["core_shares"])] + [(t, p["shares"]) for t, p in pos.items()]:
+            if sh and divs.get(t):
+                b["cash"] += sh * divs[t]
+                log(name, t, f"DIVIDEND ${divs[t]:.4f}/share", sh, spot[t], "", sh * divs[t])
 
         # first run: buy the SPY core
         if cfg["core_spy"] and b["core_shares"] == 0:
@@ -203,6 +242,23 @@ def run(data, today, state, log):
                     log(name, t, f"{o['kind'].upper()} EXPIRED WORTHLESS", o["strike"], px, o["exp"], 0)
                 continue
             q = quote_for(data, t, o)
+            # Early assignment (McMillan): an in-the-money call whose time value is less than the dividend
+            # is usually exercised the night before the ex-dividend date (user, 2026-12-12).
+            if o["kind"] == "call" and spot[t] > o["strike"]:
+                xd = data.next_ex_dividend(t, today)
+                next_run = today + timedelta(days=3 if today.weekday() == 4 else 1)
+                if xd is None:
+                    notes.append(f"{name}/{t}: call is in the money but Yahoo lists no upcoming ex-dividend date; "
+                                 "early-assignment check skipped")
+                elif today < xd[0] <= next_run and q and q["ask"] > 0:
+                    time_value = (q["bid"] + q["ask"]) / 2 - (spot[t] - o["strike"])
+                    if time_value < xd[1]:
+                        b["cash"] += o["strike"] * 100
+                        b.setdefault("closed_pl", []).append(round((o["prem"] - (spot[t] - o["strike"])) * 100 - fee, 2))
+                        p["shares"], p["basis"], p["opt"] = 0, 0.0, None
+                        log(name, t, f"CALLED AWAY EARLY (ex-dividend {xd[0]}, ${xd[1]:.2f})", o["strike"], spot[t],
+                            o["exp"], o["strike"] * 100)
+                        continue
             if q and q["ask"] > 0:
                 cost = fill_price(q, "buy")
                 if should_take_profit(o["prem"], cost):
@@ -233,7 +289,7 @@ def run(data, today, state, log):
                     continue
             if p["shares"] == 0:
                 vols = weekly_vol_series(hist)
-                ivr = iv_rank(vols[-1], vols[-52:])
+                ivr = iv_rank(vols[-1], vols[-IVR_WEEKS:])
                 five_day = hist[-1][1] / hist[-6][1] - 1
                 if five_day <= SETTINGS["crash_filter_pct"]:
                     notes.append(f"{name}/{t}: skipped, crash filter"); continue
@@ -283,6 +339,8 @@ def write_status(data, state, spot, today, notes, start_spy):
     lines = [f"# Wheel bot paper test", "",
              f"Updated {today.isoformat()} · started {state['start']} · trading stops {END_DATE.isoformat()} · "
              "simulated fills on real delayed quotes, no real orders", "",
+             "Round 1 (Oct 12 - Dec 11, 2026, $200,000 per book, 35% ticker cap, no dividends counted) final results: "
+             "round1/STATUS.md", "",
              "| Book | Value | Return | Worst drawdown | Expectancy per option trade |", "|---|---|---|---|---|"]
     for name, b in state["books"].items():
         v = book_value(data, b, spot, today)
@@ -292,8 +350,9 @@ def write_status(data, state, spot, today, notes, start_spy):
         exp_txt = f"${sum(pls) / len(pls):,.2f} ({len(pls)} closed)" if pls else "n/a (none closed yet)"
         lines.append(f"| {name} | ${v:,.0f} | {v / START_CASH - 1:+.2%} | {b['max_dd_pct']:.1f}% | {exp_txt} |")
     if start_spy:
-        lines.append(f"| hold SPY (benchmark) | ${START_CASH * spot['SPY'] / start_spy:,.0f} | "
-                     f"{spot['SPY'] / start_spy - 1:+.2%} | | |")
+        spy_total = spot["SPY"] + state.get("bench_divs", 0.0)  # price plus dividends received
+        lines.append(f"| hold SPY (benchmark, with dividends) | ${START_CASH * spy_total / start_spy:,.0f} | "
+                     f"{spy_total / start_spy - 1:+.2%} | | |")
     lines += ["", "## Open positions", ""]
     for name, b in state["books"].items():
         for t, p in b["positions"].items():

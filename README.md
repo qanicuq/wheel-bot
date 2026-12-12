@@ -30,6 +30,11 @@ Sells cash-secured puts; if assigned, sells covered calls until called away. Pla
 - Option prices are modeled (Black-Scholes, trailing realized vol × 1.15), not real historical quotes; put skew not modeled.
 - Weekly checks only. Earnings dates are approximate calendar windows. Cash yields are approximate yearly averages.
 - Settings were chosen after seeing these results, so live results will likely be somewhat worse.
+- These results used the old 35% ticker cap. Since 2026-12-12 the cap is 15% (shared by the backtest), so re-running backtest.py at $200,000 now skips most puts and gives different numbers.
+
+## Paper test
+- Round 1: Oct 12 - Dec 11, 2026, $200,000 per book, 35% ticker cap. Final results (open options valued at mid prices on Dec 11) are in `round1/`.
+- Round 2: from the first run after Dec 12, 2026 until Mar 12, 2027, $500,000 per book, 15% ticker cap, IV rank over ~600 trading days (120 weeks of realized volatility, not option prices), an early-assignment check on in-the-money covered calls the day before an ex-dividend date, and dividends paid in cash on every share held (including the SPY core and the SPY benchmark; round 1 counted no dividends). Check it with `python -m pytest -q test_paper_bot.py`.
 
 ## Options screener (`screener.py`)
 Port of GitOffMyPorch/Robinhood-options-screener without the Robinhood login. Checks the stocks in `screener_tickers.txt` (seeded from Webull's most-active list) and, for each one under a max price, finds the put or call with delta closest to 0.15 using Yahoo delayed quotes. Run it from the Actions tab ("Options screener" → Run workflow); results land in `SCREENER.md` and the run summary. No Claude calls.
