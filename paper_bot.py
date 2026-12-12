@@ -1,7 +1,8 @@
 """Wheel bot - PAPER trading runner (no real orders, no Claude calls).
 
-Runs once per weekday on GitHub Actions. Uses real delayed option quotes from
-Yahoo Finance (via yfinance) and simulates fills between bid and ask.
+Runs once per weekday on GitHub Actions. Uses live option quotes from tastytrade (read-only) and stock
+prices, earnings and dividends from FMP, with Yahoo Finance (yfinance) only as the backup (Dec 2026), and
+simulates fills between bid and ask.
 State lives in state.json; every simulated trade is appended to trades.csv;
 STATUS.md is rewritten each run.
 
@@ -18,6 +19,7 @@ import sys
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
+import market_data
 import wheel
 from wheel import SETTINGS, bs_delta, iv_rank, should_take_profit
 
@@ -97,6 +99,48 @@ class YahooData:
         except Exception:
             pass
         return None
+
+
+class MarketData(YahooData):
+    """FMP and tastytrade first (market_data.py); each item falls back to Yahoo on its own (Dec 2026)."""
+
+    def __init__(self):
+        super().__init__()
+        self._today = datetime.now(ZoneInfo("America/New_York")).date()
+        self._fmp_hist, self._divs = {}, {}
+
+    def history(self, t):
+        if t not in self._fmp_hist:
+            self._fmp_hist[t] = market_data.daily_closes(t, self._today)
+        return self._fmp_hist[t] or super().history(t)
+
+    def expirations(self, t):
+        return market_data.expirations(t) or super().expirations(t)
+
+    def chain(self, t, exp, kind):
+        return market_data.chain(t, exp, kind) or super().chain(t, exp, kind)
+
+    def next_earnings(self, t):
+        return market_data.next_earnings(t, self._today) or super().next_earnings(t)
+
+    def _fmp_divs(self, t):
+        if t not in self._divs:
+            self._divs[t] = market_data.dividends(t)
+        return self._divs[t]
+
+    def dividends_between(self, t, after, upto):
+        divs = self._fmp_divs(t)
+        if divs is None:
+            return super().dividends_between(t, after, upto)
+        return float(sum(a for d, a in divs if after < d <= upto))
+
+    def next_ex_dividend(self, t, today):
+        """(next ex-dividend date, its declared amount per share) from FMP; Yahoo only if FMP failed."""
+        divs = self._fmp_divs(t)
+        if divs is None:
+            return super().next_ex_dividend(t, today)
+        future = sorted((d, a) for d, a in divs if d >= today)
+        return future[0] if future else None
 
 
 # ---------------------------------------------------------------- helpers
@@ -191,7 +235,7 @@ def run(data, today, state, log):
         for t in spot:
             d = data.dividends_between(t, last_run, today)
             if d is None:
-                notes.append(f"{t}: couldn't read dividends from Yahoo; none credited this run")
+                notes.append(f"{t}: couldn't read dividends (FMP or Yahoo); none credited this run")
             divs[t] = d or 0.0
         state["bench_divs"] = state.get("bench_divs", 0.0) + divs["SPY"]  # benchmark: SPY dividends kept as cash
 
@@ -248,7 +292,7 @@ def run(data, today, state, log):
                 xd = data.next_ex_dividend(t, today)
                 next_run = today + timedelta(days=3 if today.weekday() == 4 else 1)
                 if xd is None:
-                    notes.append(f"{name}/{t}: call is in the money but Yahoo lists no upcoming ex-dividend date; "
+                    notes.append(f"{name}/{t}: call is in the money but no upcoming ex-dividend date is listed; "
                                  "early-assignment check skipped")
                 elif today < xd[0] <= next_run and q and q["ask"] > 0:
                     time_value = (q["bid"] + q["ask"]) / 2 - (spot[t] - o["strike"])
@@ -284,7 +328,7 @@ def run(data, today, state, log):
                 blocked = (today <= er <= exp) if er else \
                     wheel.spans_earnings(t, [today + timedelta(days=k) for k in range((exp - today).days + 1)])
                 if blocked:
-                    src = f"earnings {er} (Yahoo)" if er else "earnings date unknown, used approximate window"
+                    src = f"earnings {er}" if er else "earnings date unknown, used approximate window"
                     notes.append(f"{name}/{t}: skipped, {src} is before expiration {exp}")
                     continue
             if p["shares"] == 0:
@@ -369,7 +413,7 @@ def write_status(data, state, spot, today, notes, start_spy):
 
 def main(data=None, today=None):
     today = today or datetime.now(ZoneInfo("America/New_York")).date()
-    data = data or YahooData()
+    data = data or MarketData()
     if data.history("SPY")[-1][0] != today:
         print(f"Market closed on {today}; nothing to do.")
         return

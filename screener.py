@@ -2,7 +2,8 @@
 
 Port of GitOffMyPorch/Robinhood-options-screener, minus the Robinhood login.
 - Stock list: screener_tickers.txt (seeded from Webull's most-active list).
-- Prices + option chains: Yahoo Finance via yfinance (delayed), same as paper_bot.py.
+- Prices from FMP, option chains and live quotes from tastytrade (read-only); Yahoo Finance only as the
+  backup (Dec 2026), same as paper_bot.py.
 - For each stock at or under --max-price, finds the out-of-the-money contract whose
   |delta| is closest to (but not above) --max-delta, like the original's 0.15 rule.
 
@@ -17,6 +18,7 @@ import os
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
+import market_data
 from wheel import bs_delta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -90,7 +92,7 @@ def to_markdown(rows, skipped, kind, max_price, max_delta, now):
     side = "cash-secured puts" if kind == "put" else "covered calls"
     lines = [f"# Options screener: {side}", "",
              f"Run {now:%Y-%m-%d %H:%M} ET · stocks ≤ ${max_price:g} · |delta| ≤ {max_delta} · "
-             "Yahoo delayed quotes · premium = bid (last trade when the market is closed)", "",
+             "tastytrade live quotes (Yahoo delayed quotes as the backup) · premium = bid", "",
              "| Ticker | Price | Expires | Days | Strike | Bid / Ask | Chance of assignment* | "
              "Return | Annualized | Cash needed |",
              "|---|---|---|---|---|---|---|---|---|---|"]
@@ -136,6 +138,19 @@ class YahooData:
         return out
 
 
+class MarketData(YahooData):
+    """FMP price and tastytrade options first (market_data.py); Yahoo only as the backup (Dec 2026)."""
+
+    def price(self, t):
+        return market_data.quote_price(t) or super().price(t)
+
+    def expirations(self, t):
+        return market_data.expirations(t) or super().expirations(t)
+
+    def chain(self, t, exp, kind):
+        return market_data.chain(t, exp, kind) or super().chain(t, exp, kind)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--kind", choices=["put", "call"], default="put")
@@ -145,7 +160,7 @@ def main():
     a = ap.parse_args()
     now = datetime.now(ZoneInfo("America/New_York"))
     exp = date.fromisoformat(a.expiration) if a.expiration.strip() else None
-    rows, skipped = screen(YahooData(), load_tickers(), a.kind, a.max_price, exp, a.max_delta, now.date())
+    rows, skipped = screen(MarketData(), load_tickers(), a.kind, a.max_price, exp, a.max_delta, now.date())
     md = to_markdown(rows, skipped, a.kind, a.max_price, a.max_delta, now)
     with open(OUT_FILE, "w") as f:
         f.write(md)
