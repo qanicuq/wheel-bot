@@ -1,0 +1,7 @@
+date,book,ticker,action,strike_or_shares,stock_price,expiration,cash_flow
+2026-12-14,wheel_only,SPY,SELL PUT (delta 0.245),681.0,708.27,2027-01-15,760.35
+2026-12-14,wheel_only,QQQ,SELL PUT (delta 0.235),610.0,645.47,2027-01-15,880.35
+2026-12-14,wheel_only,MSFT,SELL PUT (delta 0.249),410.0,436.65,2027-01-15,770.35
+2026-12-14,core_wheel,SPY,BUY CORE SHARES,352.9727,708.27,,-250000.0
+2026-12-14,core_wheel,QQQ,SELL PUT (delta 0.235),610.0,645.47,2027-01-15,880.35
+2026-12-14,core_wheel,MSFT,SELL PUT (delta 0.249),410.0,436.65,2027-01-15,770.35
