@@ -1,9 +1,9 @@
 {
  "start": "2026-12-14",
- "last_run": "2026-12-14",
+ "last_run": "2026-12-15",
  "books": {
   "wheel_only": {
-   "cash": 502411.04999999993,
+   "cash": 502444.73632561637,
    "core_shares": 0.0,
    "core_cost": 0.0,
    "positions": {
@@ -50,10 +50,10 @@
     }
    },
    "peak": 500000,
-   "max_dd_pct": 0.0
+   "max_dd_pct": 0.18
   },
   "core_wheel": {
-   "cash": 251650.7,
+   "cash": 251665.87007095892,
    "core_shares": 352.9727,
    "core_cost": 250000.0,
    "positions": {
@@ -88,8 +88,9 @@
     }
    },
    "peak": 500000,
-   "max_dd_pct": 0.0
+   "max_dd_pct": 0.97
   }
  },
- "start_spy": 708.27
+ "start_spy": 708.27,
+ "bench_divs": 0.0
 }
