@@ -20,3 +20,9 @@ date,book,ticker,action,strike_or_shares,stock_price,expiration,cash_flow
 2026-12-21,wheel_only,MSFT,SELL PUT (delta 0.239),440.0,465.22,2027-01-22,641.35
 2026-12-21,core_wheel,MSFT,BUY BACK PUT (50% profit),420.0,465.22,2027-01-22,-312.15
 2026-12-21,core_wheel,MSFT,SELL PUT (delta 0.239),440.0,465.22,2027-01-22,641.35
+2026-12-24,wheel_only,SPY,BUY BACK PUT (50% profit),703.0,739.7,2027-01-22,-225.65
+2026-12-24,wheel_only,QQQ,BUY BACK PUT (50% profit),644.0,682.73,2027-01-22,-343.9
+2026-12-24,wheel_only,SPY,SELL PUT (delta 0.249),722.0,739.7,2027-01-29,568.35
+2026-12-24,wheel_only,QQQ,SELL PUT (delta 0.244),658.0,682.73,2027-01-29,706.35
+2026-12-24,core_wheel,QQQ,BUY BACK PUT (50% profit),644.0,682.73,2027-01-22,-343.9
+2026-12-24,core_wheel,QQQ,SELL PUT (delta 0.244),658.0,682.73,2027-01-29,706.35
