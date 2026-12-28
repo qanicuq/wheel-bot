@@ -1,14 +1,14 @@
 # Wheel bot paper test
 
-Updated 2026-12-24 · started 2026-12-14 · trading stops 2027-03-12 · simulated fills on real delayed quotes, no real orders
+Updated 2026-12-28 · started 2026-12-14 · trading stops 2027-03-12 · simulated fills on real delayed quotes, no real orders
 
 Round 1 (Oct 12 - Dec 11, 2026, $200,000 per book, 35% ticker cap, no dividends counted) final results: round1/STATUS.md
 
 | Book | Value | Return | Worst drawdown | Expectancy per option trade |
 |---|---|---|---|---|
-| wheel_only | $503,206 | +0.64% | 0.3% | $454.87 (6 closed) |
-| core_wheel | $514,039 | +2.81% | 1.6% | $456.20 (4 closed) |
-| hold SPY (benchmark, with dividends) | $523,837 | +4.77% | | |
+| wheel_only | $503,070 | +0.61% | 0.3% | $454.87 (6 closed) |
+| core_wheel | $512,570 | +2.51% | 1.6% | $456.20 (4 closed) |
+| hold SPY (benchmark, with dividends) | $521,169 | +4.23% | | |
 
 ## Open positions
 
