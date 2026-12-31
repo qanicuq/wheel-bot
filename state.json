@@ -1,9 +1,9 @@
 {
  "start": "2026-12-14",
- "last_run": "2026-12-30",
+ "last_run": "2026-12-31",
  "books": {
   "wheel_only": {
-   "cash": 505174.9349790253,
+   "cash": 505207.6951779136,
    "core_shares": 0.0,
    "core_cost": 0.0,
    "positions": {
@@ -61,7 +61,7 @@
    ]
   },
   "core_wheel": {
-   "cash": 254234.6263379925,
+   "cash": 254249.2676562788,
    "core_shares": 352.9727,
    "core_cost": 250000.0,
    "positions": {
